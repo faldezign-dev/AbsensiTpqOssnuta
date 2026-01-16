@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Pengajar TPQ 2026</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==================== STYLING CSS (NUANSA ISLAMI/NU) ==================== */
+
+        /* Warna Palet NU: Hijau Gelap (#004d40), Hijau Sedang (#1d6d45), Putih, Kuning Emas/Aksen (#fdd835) */
+
+        body {
+            font-family: 'Poppins', sans-serif; 
+            /* Latar Belakang Hijau Muda dengan Ornamen Pudar */
+            background-color: #f0fff0; /* Hijau sangat muda */
+            background-image: url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23e0f2f1' fill-opacity='0.4' fill-rule='evenodd'%3E%3Ccircle cx='3' cy='3' r='3'/%3E%3C/g%3E%3C/svg%3E");
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0, 77, 64, 0.15); /* Shadow Hijau Pudar */
+            border-top: 5px solid #1d6d45; /* Garis atas hijau NU */
+        }
+        
+        .header-nu {
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            background-color: #004d40; /* Hijau Gelap Khas NU */
+            color: white;
+            border-radius: 10px 10px 0 0;
+            padding-top: 25px;
+            padding-bottom: 25px;
+        }
+
+        h1 {
+            color: #fdd835; /* Kuning Emas NU untuk judul */
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 2.2em;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+        }
+
+        p {
+            text-align: center;
+            color: #004d40;
+        }
+
+        /* --- KALENDER --- */
+        #calendar-container {
+            margin-top: 20px;
+        }
+
+        #calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: #1d6d45; /* Hijau Sedang */
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        #calendar-header button {
+            background: #fdd835; /* Kuning Emas */
+            color: #004d40;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 50px; /* Bentuk pil */
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        #calendar-header button:hover {
+            background: #ffecb3;
+        }
+
+        #current-month-year {
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 1.5em;
+        }
+
+        #calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px; /* Lebih rapat sedikit */
+        }
+
+        .day-name {
+            text-align: center;
+            font-weight: bold;
+            color: #1d6d45; /* Hijau Sedang */
+            padding: 8px 0;
+            border-bottom: 3px solid #fdd835; /* Garis bawah kuning emas */
+            font-size: 0.9em;
+        }
+
+        .date-box {
+            text-align: center;
+            padding: 10px 5px;
+            background: #ffffff;
+            border-radius: 10px; /* Lebih bulat */
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            position: relative;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e0f2f1;
+        }
+
+        .date-box:hover {
+            background: #e6ffe6; /* Hijau sangat muda saat hover */
+            border: 1px solid #1d6d45;
+            transform: translateY(-2px);
+        }
+
+        .date-box.disabled {
+            background: #fcfcfc;
+            color: #ccc;
+            cursor: not-allowed;
+            text-decoration: none;
+            box-shadow: none;
+        }
+
+        .date-box.today {
+            background: #004d40 !important; /* Hijau Gelap */
+            color: white;
+            font-weight: bold;
+            border: 3px solid #fdd835; /* Border Kuning Emas */
+            box-shadow: 0 0 15px rgba(0, 77, 64, 0.6);
+        }
+
+        .date-box.fully-attended {
+            border: 3px solid #2e7d32; /* Hijau lebih tua */
+            background: #f1f8e9; /* Hijau super muda */
+        }
+        .fully-attended .fa-check {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            color: #2e7d32;
+            font-size: 1.2em;
+            text-shadow: 0 0 2px #fff;
+        }
+
+        /* --- MODAL ABSENSI --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: #ffffff;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            top: 15px;
+            right: 25px;
+        }
+
+        .close-button:hover,
+        .close-button:focus {
+            color: #1d6d45;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        #modal-title {
+            color: #1d6d45;
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #e0f2f1;
+            padding-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* Slot Nama */
+        .attendee-slot {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .attendee-slot label {
+            flex: 1;
+            font-weight: bold;
+            color: #004d40;
+        }
+
+        .attendee-slot input[type="text"] {
+            flex: 3;
+            padding: 10px;
+            border: 2px solid #e0f2f1;
+            border-radius: 5px;
+            margin-right: 10px;
+            transition: border-color 0.2s;
+        }
+         .attendee-slot input[type="text"]:focus {
+            border-color: #1d6d45;
+            box-shadow: 0 0 5px rgba(29, 109, 69, 0.2);
+        }
+
+        .slot-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .check-icon {
+            font-size: 1.5em;
+            color: #ccc;
+            width: 20px;
+            text-align: center;
+        }
+
+        .check-icon.checked {
+            color: #2e7d32; /* Hijau Sukses */
+        }
+        
+        .reset-slot-btn {
+            color: #ff9800; /* Oranye/Kuning Aksen untuk Reset */
+            cursor: pointer;
+            font-size: 1.1em;
+            display: none;
+            transition: color 0.2s;
+        }
+
+        .reset-slot-btn:hover {
+            color: #e65100; 
+        }
+
+        /* --- Upload Group --- */
+        .upload-group {
+            text-align: center;
+            margin-bottom: 20px; 
+            padding: 20px;
+            border: 2px dashed #b2dfdb; /* Border Hijau Pudar */
+            border-radius: 8px;
+            position: relative;
+            background-color: #f9fdf9;
+        }
+
+        .upload-btn {
+            display: inline-flex; 
+            align-items: center;
+            padding: 12px 25px; 
+            background-color: #fdd835; /* Kuning Emas */
+            color: #004d40;
+            border-radius: 5px; 
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+            font-size: 1.1em; 
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        .upload-btn:hover {
+            background-color: #ffeb3b;
+        }
+
+        #send-photo-btn {
+            background-color: #1d6d45 !important; /* Hijau Sedang */
+            color: white !important;
+        }
+        #send-photo-btn:hover {
+            background-color: #004d40 !important;
+        }
+        
+        /* Ikon Centang Foto */
+        #photo-status-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5em;
+            color: #ccc;
+        }
+        #photo-status-icon.checked {
+            color: #2e7d32;
+        }
+
+        /* Tombol Reset Foto */
+        #reset-photo-btn {
+            position: absolute;
+            top: 10px;
+            right: 40px;
+            color: #ff9800;
+            cursor: pointer;
+            font-size: 1.1em;
+            display: none;
+        }
+        #reset-photo-btn:hover {
+            color: #e65100;
+        }
+
+        #photo-filename {
+            display: block;
+            margin-top: 15px; 
+            font-size: 1em;
+            color: #555;
+            font-weight: 500;
+        }
+
+        /* --- Tombol Submit --- */
+        #submit-btn {
+            width: 100%;
+            padding: 15px; 
+            background-color: #2e7d32; /* Hijau Tua */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-top: 30px;
+            transition: background-color 0.3s;
+            box-shadow: 0 4px 6px rgba(46, 125, 50, 0.3);
+        }
+
+        #submit-btn:hover {
+            background-color: #1b5e20;
+        }
+
+        /* --- Notifikasi Sukses --- */
+        #success-message {
+            text-align: center;
+            padding: 15px;
+            margin-top: 20px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+            border-radius: 5px;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="container header-nu">
+        <h1 style="color: #fdd835;">
+            <i class="fas fa-star" style="margin-right: 10px;"></i> 
+            ABSENSI PENGAJAR TPQ OSSNUTA 2026 
+            <i class="fas fa-star" style="margin-left: 10px;"></i>
+        </h1>
+        <p style="color: white; margin-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.3); padding-top: 10px;">
+            <i class="fas fa-mosque"></i> Silakan klik tanggal untuk melakukan absensi (Hari Minggu libur).
+        </p>
+        <p style="color: #b2dfdb; font-size: 0.8em; margin-top: 5px;">Web Developer : FALDEZIGN</p>
+    </header>
+
+    <main class="container">
+        <div id="calendar-container">
+            <div id="calendar-header">
+                <button id="prev-month">&laquo; Sebelumnya</button>
+                <h2 id="current-month-year"></h2>
+                <button id="next-month">Berikutnya &raquo;</button>
+            </div>
+            <div id="calendar-grid">
+                <div class="day-name">Sen</div>
+                <div class="day-name">Sel</div>
+                <div class="day-name">Rab</div>
+                <div class="day-name">Kam</div>
+                <div class="day-name">Jum</div>
+                <div class="day-name">Sab</div>
+                <div class="day-name sunday">Min</div>
+            </div>
+        </div>
+    </main>
+
+    <div id="attendance-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h3 id="modal-title">
+                 <i class="fas fa-calendar-check" style="margin-right: 10px;"></i> ABSENSI TPQ OSSNUTA 2026 (Tanggal XX/XX/2026)
+            </h3>
+            
+            <form id="attendance-form">
+                
+                <div class="form-group upload-group">
+                    <label>Upload Foto Bukti Kehadiran:</label>
+                    
+                    <div id="photo-preview-container" style="margin-bottom: 15px; display: none; text-align: center;">
+                        <img id="photo-preview" src="" style="max-width: 100%; max-height: 250px; border-radius: 5px; border: 1px solid #ddd;">
+                    </div>
+
+                    <label for="photo-upload" class="upload-btn">
+                        <i class="fas fa-camera"></i> Pilih Foto
+                    </label>
+                    <input type="file" id="photo-upload" accept="image/*" style="display: none;">
+                    
+                    <button type="button" id="send-photo-btn" class="upload-btn" style="margin-top: 10px; display: none;">
+                        <i class="fas fa-paper-plane"></i> Kirim Foto
+                    </button>
+
+                    <i id="reset-photo-btn" class="fas fa-undo"></i>
+                    <i id="photo-status-icon" class="fas fa-check"></i>
+                    
+                    <span id="photo-filename">Belum ada foto terpilih.</span>
+                </div>
+                
+                <hr style="border-top: 1px dashed #e0f2f1;">
+
+                <div id="attendee-slots">
+                    <div class="attendee-slot">
+                        <label for="name1">Pengajar 1:</label>
+                        <input type="text" id="name1" name="name1" placeholder="Masukkan Nama Anda">
+                        <div class="slot-controls">
+                            <span class="check-icon" data-slot="1"></span>
+                            <i class="fas fa-undo reset-slot-btn" data-slot-index="1"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="attendee-slot">
+                        <label for="name2">Pengajar 2:</label>
+                        <input type="text" id="name2" name="name2" placeholder="Masukkan Nama Anda">
+                        <div class="slot-controls">
+                            <span class="check-icon" data-slot="2"></span>
+                            <i class="fas fa-undo reset-slot-btn" data-slot-index="2"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="attendee-slot">
+                        <label for="name3">Pengajar 3:</label>
+                        <input type="text" id="name3" name="name3" placeholder="Masukkan Nama Anda">
+                        <div class="slot-controls">
+                            <span class="check-icon" data-slot="3"></span>
+                            <i class="fas fa-undo reset-slot-btn" data-slot-index="3"></i>
+                        </div>
+                    </div>
+
+                    <div class="attendee-slot">
+                        <label for="name4">Pengajar 4:</label>
+                        <input type="text" id="name4" name="name4" placeholder="Masukkan Nama Anda">
+                        <div class="slot-controls">
+                            <span class="check-icon" data-slot="4"></span>
+                            <i class="fas fa-undo reset-slot-btn" data-slot-index="4"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn">Absen Sekarang</button>
+            </form>
+            
+            <div id="success-message" class="hidden">
+                <i class="fas fa-check-circle"></i> Absen Anda sudah berhasil!
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    // Data dari gambar yang Anda kirim
+    const firebaseConfig = {
+        apiKey: "AIzaSyB4OtNeaIq1xHyIZKAQCZnnRmfmwUuFMs",
+        authDomain: "absen-tpq.firebaseapp.com",
+        databaseURL: "https://absen-tpq-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "absen-tpq",
+        storageBucket: "absen-tpq.firebasestorage.app",
+        messagingSenderId: "644237093122",
+        appId: "1:644237093122:web:b8d7ae75da53d3aafb3a1b",
+        measurementId: "G-ERL7L0SFDX"
+    };
+
+    // Inisialisasi
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const dbRef = ref(db, 'absensi_2026');
+
+    // Variabel Global
+    let ABSENCE_DATA = {};
+    const CURRENT_DATE = new Date();
+    const TARGET_YEAR = 2026;
+    let currentMonth = CURRENT_DATE.getMonth();
+    let currentYear = TARGET_YEAR;
+    let selectedDate = null;
+    let currentPhotoBase64 = null;
+
+    const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    // Ambil Elemen DOM
+    const calendarGrid = document.getElementById('calendar-grid');
+    const monthYearDisplay = document.getElementById('current-month-year');
+    const modal = document.getElementById('attendance-modal');
+    const attendanceForm = document.getElementById('attendance-form');
+    const photoUpload = document.getElementById('photo-upload');
+    const photoPreviewImg = document.getElementById('photo-preview');
+    const photoPreviewContainer = document.getElementById('photo-preview-container');
+    const sendPhotoBtn = document.getElementById('send-photo-btn');
+    const photoFilenameDisplay = document.getElementById('photo-filename');
+    const photoStatusIcon = document.getElementById('photo-status-icon');
+    const resetPhotoBtn = document.getElementById('reset-photo-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const successMessage = document.getElementById('success-message');
+
+    // MENGAMBIL DATA DARI CLOUD (REALTIME)
+    onValue(dbRef, (snapshot) => {
+        ABSENCE_DATA = snapshot.val() || {};
+        generateCalendar(currentYear, currentMonth);
+    });
+
+    function generateCalendar(year, month) {
+        calendarGrid.querySelectorAll('.date-box, .empty').forEach(box => box.remove());
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const numDays = lastDay.getDate();
+        let startDayIndex = (firstDay.getDay() === 0) ? 7 : firstDay.getDay();
+
+        monthYearDisplay.textContent = `${monthNames[month]} ${year}`;
+
+        for (let i = 1; i < startDayIndex; i++) {
+            const emptyCell = document.createElement('div');
+            emptyCell.classList.add('date-box', 'empty');
+            calendarGrid.appendChild(emptyCell);
+        }
+
+        for (let day = 1; day <= numDays; day++) {
+            const dateBox = document.createElement('div');
+            const dateKey = `${year}-${month + 1}-${day}`;
+            dateBox.classList.add('date-box');
+            dateBox.textContent = day;
+            
+            if (dateKey === `${CURRENT_DATE.getFullYear()}-${CURRENT_DATE.getMonth() + 1}-${CURRENT_DATE.getDate()}`) {
+                dateBox.classList.add('today');
+            }
+
+            const dayOfWeek = new Date(year, month, day).getDay();
+            if (dayOfWeek === 0) {
+                dateBox.classList.add('disabled');
+            } else {
+                dateBox.onclick = () => openAttendanceModal(dateKey);
+            }
+
+            const attendance = ABSENCE_DATA[dateKey];
+            if (attendance && attendance.every(a => a && a.name)) {
+                dateBox.classList.add('fully-attended');
+                dateBox.innerHTML += ' <i class="fas fa-check"></i>';
+            }
+            calendarGrid.appendChild(dateBox);
+        }
+    }
+
+    function openAttendanceModal(dateKey) {
+        selectedDate = dateKey;
+        document.getElementById('modal-title').textContent = `ABSENSI Tanggal: ${dateKey}`;
+        loadAttendance(dateKey);
+        loadPhotoStatus(dateKey);
+        modal.style.display = 'block';
+        successMessage.classList.add('hidden');
+        submitBtn.style.display = 'block';
+    }
+
+    function loadAttendance(dateKey) {
+        const attendees = ABSENCE_DATA[dateKey] || [{}, {}, {}, {}];
+        document.querySelectorAll('.attendee-slot').forEach((slot, index) => {
+            const input = slot.querySelector('input');
+            const data = attendees[index] || {};
+            input.value = data.name || '';
+            input.disabled = !!data.name;
+            slot.querySelector('.check-icon').innerHTML = data.name ? '<i class="fas fa-check"></i>' : '';
+            slot.querySelector('.reset-slot-btn').style.display = data.name ? 'block' : 'none';
+        });
+    }
+
+    function loadPhotoStatus(dateKey) {
+        const attendees = ABSENCE_DATA[dateKey] || [];
+        const photoInfo = attendees.find(a => a && a.photo_base64);
+        if (photoInfo) {
+            photoStatusIcon.classList.add('checked');
+            photoPreviewImg.src = photoInfo.photo_base64;
+            photoPreviewContainer.style.display = 'block';
+            photoFilenameDisplay.textContent = "Foto Tersimpan";
+        } else {
+            photoStatusIcon.classList.remove('checked');
+            photoPreviewContainer.style.display = 'none';
+            photoFilenameDisplay.textContent = "Belum ada foto.";
+        }
+    }
+
+    // Fungsi Kirim Foto ke Cloud
+    window.sendPhoto = function() {
+        if (!currentPhotoBase64) return alert("Pilih foto!");
+        let attendees = ABSENCE_DATA[selectedDate] || [{}, {}, {}, {}];
+        for (let i = 0; i < 4; i++) {
+            if (!attendees[i]) attendees[i] = {};
+            attendees[i].photo_base64 = currentPhotoBase64;
+        }
+        set(ref(db, `absensi_2026/${selectedDate}`), attendees).then(() => alert("Foto Terkirim!"));
+    };
+
+    // Simpan Absen ke Cloud
+    attendanceForm.onsubmit = (e) => {
+        e.preventDefault();
+        const photoUploaded = (ABSENCE_DATA[selectedDate] || []).some(a => a && a.photo_base64);
+        if (!photoUploaded) return alert("Upload foto dulu!");
+
+        let attendees = ABSENCE_DATA[selectedDate] || [{}, {}, {}, {}];
+        let count = 0;
+        for (let i = 1; i <= 4; i++) {
+            const name = document.getElementById(`name${i}`).value.trim();
+            if (name && !attendees[i-1].name) {
+                attendees[i-1].name = name;
+                attendees[i-1].timestamp = new Date().toISOString();
+                count++;
+            }
+        }
+        if (count > 0) {
+            set(ref(db, `absensi_2026/${selectedDate}`), attendees).then(() => {
+                successMessage.classList.remove('hidden');
+                submitBtn.style.display = 'none';
+                setTimeout(() => { modal.style.display = 'none'; }, 1500);
+            });
+        }
+    };
+
+    // Tombol Navigasi
+    document.getElementById('prev-month').onclick = () => { currentMonth--; if(currentMonth < 0){currentMonth=11; currentYear--;} generateCalendar(currentYear, currentMonth); };
+    document.getElementById('next-month').onclick = () => { currentMonth++; if(currentMonth > 11){currentMonth=0; currentYear++;} generateCalendar(currentYear, currentMonth); };
+    document.querySelector('.close-button').onclick = () => modal.style.display = 'none';
+    
+    photoUpload.onchange = (e) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            currentPhotoBase64 = ev.target.result;
+            photoPreviewImg.src = currentPhotoBase64;
+            photoPreviewContainer.style.display = 'block';
+            sendPhotoBtn.style.display = 'inline-flex';
+        };
+        reader.readAsDataURL(e.target.files[0]);
+    };
+    sendPhotoBtn.onclick = () => window.sendPhoto();
+
+    // Reset Slot
+    document.getElementById('attendee-slots').onclick = (e) => {
+        if (e.target.classList.contains('reset-slot-btn')) {
+            const idx = e.target.dataset.slotIndex - 1;
+            let att = ABSENCE_DATA[selectedDate];
+            att[idx] = { photo_base64: att[idx].photo_base64 }; // Hapus nama, sisakan foto
+            set(ref(db, `absensi_2026/${selectedDate}`), att);
+        }
+    };
+
+    generateCalendar(currentYear, currentMonth);
+</script>
+</body>
+</html>
